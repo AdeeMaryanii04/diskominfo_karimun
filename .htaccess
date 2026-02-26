@@ -1,0 +1,61 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /diskominfo/
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.*)$ index.php/$1 [L]
+</IfModule>
+
+# ===== SECURITY HEADERS =====
+
+# Prevent clickjacking (UI redress) attacks
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Prevent MIME type sniffing (force declared content type)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Enable XSS protection in older browsers
+<IfModule mod_headers.c>
+  Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Prevent Referrer information leakage
+<IfModule mod_headers.c>
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Force HTTPS (uncomment in production)
+# <IfModule mod_headers.c>
+#   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+# </IfModule>
+
+# Content Security Policy - Restrictive for security
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://code.jquery.com https://cdn.tiny.cloud; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https:; font-src 'self' https:; connect-src 'self'; frame-ancestors 'self';"
+</IfModule>
+
+# Disable TRACE/TRACK HTTP methods
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK) [NC]
+  RewriteRule ^(.*)$ - [F]
+</IfModule>
+
+# Set proper cache headers
+<IfModule mod_expires.c>
+  ExpiresActive On
+  # Cache images, CSS, JS for 1 year
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/gif "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  # Don't cache HTML
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
